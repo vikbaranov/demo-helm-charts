@@ -1,0 +1,47 @@
+global:
+  ecrRegistry: 123456789012.dkr.ecr.us-east-1.amazonaws.com
+  clusterName: dev-shared
+
+image:
+  name: backend
+  digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+migrations:
+  enabled: true
+  image:
+    name: backend-migrations
+    digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  command: ["/migrate", "up"]
+
+env:
+  LOG_LEVEL: info
+
+externalSecret:
+  enabled: true
+  data:
+    - secretKey: DATABASE_URL
+      store: secrets-manager
+      key: dev/backend/database
+      property: url
+    - secretKey: FEATURE_FLAG
+      store: parameter-store
+      key: /dev/backend/feature-flag
+  dataFrom:
+    - find:
+        name:
+          regexp: ^/dev/backend/
+      sourceRef:
+        storeRef:
+          kind: ClusterSecretStore
+          name: aws-parameter-store
+
+ingress:
+  enabled: true
+  host: dev.aws.sleepfox.ru
+
+networkPolicy:
+  dbCidrs:
+    - 10.0.16.0/24
+    - 10.0.17.0/24
+  albSourceCidrs:
+    - 10.0.0.0/16

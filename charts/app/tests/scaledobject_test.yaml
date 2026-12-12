@@ -1,0 +1,38 @@
+suite: scaledobject
+templates:
+  - templates/scaledobject.yaml
+release:
+  name: backend
+  namespace: demo
+values:
+  - ../ci/example-values.yaml
+tests:
+  - it: scales on RPS and CPU with a fallback
+    asserts:
+      - equal:
+          path: spec.minReplicaCount
+          value: 2
+      - equal:
+          path: spec.maxReplicaCount
+          value: 6
+      - equal:
+          path: spec.fallback.replicas
+          value: 2
+      - equal:
+          path: spec.triggers[0].type
+          value: prometheus
+      - equal:
+          path: spec.triggers[0].metadata.threshold
+          value: "50"
+      - equal:
+          path: spec.triggers[0].metadata.serverAddress
+          value: http://kube-prometheus-stack-prometheus.monitoring:9090
+      - equal:
+          path: spec.triggers[0].metadata.query
+          value: sum(rate(http_request_duration_seconds_count{namespace="demo",service="backend"}[2m]))
+      - equal:
+          path: spec.triggers[1].type
+          value: cpu
+      - equal:
+          path: spec.triggers[1].metadata.value
+          value: "70"
