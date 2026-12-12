@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "definitions": {
+    "digest": { "type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$" },
+    "cidrs": { "type": "array", "items": { "type": "string" } }
+  },
+  "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "ecrRegistry": { "type": "string" },
+        "clusterName": { "type": "string" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "digest": { "$ref": "#/definitions/digest" }
+      }
+    },
+    "migrations": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "digest": { "$ref": "#/definitions/digest" }
+          }
+        },
+        "command": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "env": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } },
+    "envFromSecret": { "type": "string" },
+    "resources": { "type": "object" },
+    "externalSecret": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "refreshInterval": { "type": "string" },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["secretKey", "store", "key"],
+            "properties": {
+              "secretKey": { "type": "string" },
+              "store": { "enum": ["secrets-manager", "parameter-store"] },
+              "key": { "type": "string" },
+              "property": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "dataFrom": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "host": { "type": "string" },
+        "weight": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "annotations": { "type": "object" }
+      }
+    },
+    "autoscaling": {
+      "type": "object",
+      "properties": {
+        "minReplicaCount": { "type": "integer", "minimum": 0 },
+        "maxReplicaCount": { "type": "integer", "minimum": 1 },
+        "rpsPerPod": { "type": "number", "exclusiveMinimum": 0 },
+        "cpuUtilization": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "fallbackReplicas": { "type": "integer", "minimum": 1 },
+        "prometheusAddress": { "type": "string" }
+      }
+    },
+    "pdb": {
+      "type": "object",
+      "properties": { "minAvailable": { "type": ["integer", "string"] } }
+    },
+    "topologySpreadConstraints": { "type": "array", "items": { "type": "object" } },
+    "serviceMonitor": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "interval": { "type": "string" }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "dbCidrs": { "$ref": "#/definitions/cidrs" },
+        "dbPort": { "type": "integer" },
+        "albSourceCidrs": { "$ref": "#/definitions/cidrs" }
+      }
+    }
+  }
+}

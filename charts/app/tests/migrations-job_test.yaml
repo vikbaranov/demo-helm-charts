@@ -1,0 +1,70 @@
+suite: migrations job
+templates:
+  - templates/migrations-job.yaml
+values:
+  - ../ci/example-values.yaml
+tests:
+  - it: runs as an ArgoCD Sync hook before the rollout
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook"]
+          value: Sync
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "-1"
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/hook-delete-policy"]
+          value: BeforeHookCreation
+      - equal:
+          path: spec.backoffLimit
+          value: 2
+      - equal:
+          path: spec.activeDeadlineSeconds
+          value: 600
+
+  - it: uses the migrations image, command and the same Secret and securityContext
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: 123456789012.dkr.ecr.us-east-1.amazonaws.com/backend-migrations@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["/migrate", "up"]
+      - equal:
+          path: spec.template.spec.containers[0].envFrom[0].secretRef.name
+          value: RELEASE-NAME
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 65532
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.restartPolicy
+          value: Never
+
+  - it: keeps its pods outside the workload selector and sets resources
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/component"]
+          value: migrations
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: migrations
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 100m
+
+  - it: fails when enabled without an image digest
+    set:
+      migrations.image.digest: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: migrations.image.digest
+
+  - it: renders nothing when disabled
+    set:
+      migrations.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

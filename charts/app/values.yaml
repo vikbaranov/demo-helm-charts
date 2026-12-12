@@ -1,0 +1,63 @@
+global:
+  ecrRegistry: ""
+  clusterName: ""
+
+image:
+  name: ""
+  digest: ""
+
+migrations:
+  enabled: false
+  image:
+    name: ""
+    digest: ""
+  command: []
+
+containerPort: 8080
+env: {}
+envFromSecret: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+externalSecret:
+  enabled: false
+  refreshInterval: 1h
+  data: []
+  dataFrom: []
+
+ingress:
+  enabled: false
+  host: ""
+  weight: 0
+  annotations: {}
+
+autoscaling:
+  minReplicaCount: 2
+  maxReplicaCount: 6
+  rpsPerPod: 50
+  cpuUtilization: 70
+  fallbackReplicas: 2
+  prometheusAddress: http://kube-prometheus-stack-prometheus.monitoring:9090
+
+pdb:
+  minAvailable: 1
+
+topologySpreadConstraints:
+  - topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: ScheduleAnyway
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+
+networkPolicy:
+  enabled: true
+  dbCidrs: []
+  dbPort: 5432
+  albSourceCidrs: []

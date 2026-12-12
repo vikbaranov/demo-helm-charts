@@ -1,0 +1,75 @@
+suite: networkpolicy
+templates:
+  - templates/networkpolicy.yaml
+values:
+  - ../ci/example-values.yaml
+tests:
+  - it: allows egress to each database CIDR on 5432
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - ipBlock:
+                  cidr: 10.0.16.0/24
+            ports:
+              - protocol: TCP
+                port: 5432
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - ipBlock:
+                  cidr: 10.0.17.0/24
+            ports:
+              - protocol: TCP
+                port: 5432
+
+  - it: allows DNS egress to kube-system
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kube-system
+            ports:
+              - protocol: UDP
+                port: 53
+              - protocol: TCP
+                port: 53
+
+  - it: allows ingress from ALB CIDRs and monitoring on the container port
+    asserts:
+      - contains:
+          path: spec.ingress
+          content:
+            from:
+              - ipBlock:
+                  cidr: 10.0.0.0/16
+            ports:
+              - protocol: TCP
+                port: 8080
+      - contains:
+          path: spec.ingress
+          content:
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: monitoring
+            ports:
+              - protocol: TCP
+                port: 8080
+
+  - it: omits rules with empty CIDR lists
+    set:
+      networkPolicy.dbCidrs: []
+      networkPolicy.albSourceCidrs: []
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 1
+      - lengthEqual:
+          path: spec.ingress
+          count: 1
