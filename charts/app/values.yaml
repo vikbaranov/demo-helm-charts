@@ -29,6 +29,7 @@ externalSecret:
   refreshInterval: 1h
   data: []
   dataFrom: []
+  template: {}
 
 ingress:
   enabled: false

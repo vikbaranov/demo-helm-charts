@@ -57,7 +57,8 @@
             "additionalProperties": false
           }
         },
-        "dataFrom": { "type": "array", "items": { "type": "object" } }
+        "dataFrom": { "type": "array", "items": { "type": "object" } },
+        "template": { "type": "object" }
       }
     },
     "ingress": {

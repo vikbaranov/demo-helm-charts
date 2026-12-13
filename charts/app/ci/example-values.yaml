@@ -34,6 +34,10 @@ externalSecret:
         storeRef:
           kind: ClusterSecretStore
           name: aws-parameter-store
+  template:
+    mergePolicy: Merge
+    data:
+      FEATURE_FLAG_ENABLED: '{{ ne .FEATURE_FLAG "" }}'
 
 ingress:
   enabled: true
