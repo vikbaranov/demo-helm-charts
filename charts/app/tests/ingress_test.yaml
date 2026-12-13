@@ -23,7 +23,7 @@ tests:
           value: "0"
       - equal:
           path: spec.rules[0].host
-          value: dev.aws.sleepfox.ru
+          value: dev.example.com
 
   - it: applies the weight and lets annotations override defaults
     set:
@@ -37,6 +37,16 @@ tests:
       - equal:
           path: metadata.annotations["alb.ingress.kubernetes.io/scheme"]
           value: internal
+
+  - it: renders a rule without host when host is empty
+    set:
+      ingress.host: ""
+    asserts:
+      - notExists:
+          path: spec.rules[0].host
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.name
+          value: http
 
   - it: renders nothing when disabled
     set:
