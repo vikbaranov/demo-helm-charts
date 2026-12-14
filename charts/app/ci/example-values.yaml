@@ -41,7 +41,7 @@ externalSecret:
 
 ingress:
   enabled: true
-  host: dev.aws.sleepfox.ru
+  host: dev.example.com
 
 networkPolicy:
   dbCidrs:
