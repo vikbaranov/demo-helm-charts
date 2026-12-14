@@ -1,0 +1,48 @@
+suite: targetgroupbinding
+templates:
+  - templates/targetgroupbinding.yaml
+values:
+  - ../ci/example-values.yaml
+tests:
+  - it: registers the service in the target group
+    release:
+      name: release
+    set:
+      targetGroupBinding.enabled: true
+      targetGroupBinding.targetGroupARN: arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/app/0123456789abcdef
+    asserts:
+      - isKind:
+          of: TargetGroupBinding
+      - equal:
+          path: apiVersion
+          value: elbv2.k8s.aws/v1beta1
+      - equal:
+          path: spec.serviceRef.name
+          value: release
+      - equal:
+          path: spec.serviceRef.port
+          value: http
+      - equal:
+          path: spec.targetType
+          value: ip
+      - equal:
+          path: spec.multiClusterTargetGroup
+          value: true
+      - equal:
+          path: spec.targetGroupARN
+          value: arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/app/0123456789abcdef
+
+  - it: renders nothing when disabled
+    set:
+      targetGroupBinding.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails without the target group ARN
+    set:
+      targetGroupBinding.enabled: true
+      targetGroupBinding.targetGroupARN: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: targetGroupBinding.targetGroupARN is required

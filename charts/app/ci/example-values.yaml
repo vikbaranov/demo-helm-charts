@@ -39,9 +39,9 @@ externalSecret:
     data:
       FEATURE_FLAG_ENABLED: '{{ ne .FEATURE_FLAG "" }}'
 
-ingress:
+targetGroupBinding:
   enabled: true
-  host: dev.example.com
+  targetGroupARN: arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/app/0123456789abcdef
 
 networkPolicy:
   dbCidrs:
