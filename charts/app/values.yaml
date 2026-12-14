@@ -31,11 +31,9 @@ externalSecret:
   dataFrom: []
   template: {}
 
-ingress:
+targetGroupBinding:
   enabled: false
-  host: ""
-  weight: 0
-  annotations: {}
+  targetGroupARN: ""
 
 autoscaling:
   minReplicaCount: 2
